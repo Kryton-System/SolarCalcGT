@@ -176,7 +176,7 @@ export function generatePDFReport(
       // Center: Made by Kryton System
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
-      doc.text('made by kryton system', pageWidth / 2, pageHeight - 15, { align: 'center' });
+      doc.text('made by kryton system', pageWidth / 2, pageHeight - 10, { align: 'center' });
     }
   };
 
