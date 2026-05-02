@@ -94,7 +94,8 @@ export default function ResultsDashboard({
       runningLoad,
       dailyEnergy,
       loadSheddingHours,
-      roi
+      roi,
+      { email, phone }
     );
   };
 

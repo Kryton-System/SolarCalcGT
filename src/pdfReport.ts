@@ -9,12 +9,6 @@ import { SystemPlan, ROIResult } from './types';
 
 /**
  * Generate and download a PDF report for the selected solar plan
- * @param plan - The selected system plan
- * @param totalLoad - Total load in watts (with surge)
- * @param runningLoad - Running load in watts (without surge)
- * @param dailyEnergy - Daily energy consumption in Wh
- * @param loadSheddingHours - Load shedding hours per day
- * @param roi - ROI calculation results (optional)
  */
 export function generatePDFReport(
   plan: SystemPlan,
@@ -22,157 +16,173 @@ export function generatePDFReport(
   runningLoad: number,
   dailyEnergy: number,
   loadSheddingHours: number,
-  roi: ROIResult | null
+  roi: ROIResult | null,
+  contactInfo?: { email: string; phone: string }
 ): void {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
   let yPos = 20;
 
-  // ── Helper: Add centered text ──
-  const addCentered = (text: string, fontSize: number, style: string) => {
-    doc.setFontSize(fontSize);
-    if (style === 'bold') {
-      doc.setFont('helvetica', 'bold');
-    } else {
-      doc.setFont('helvetica', 'normal');
-    }
-    const textWidth = doc.getTextWidth(text);
-    doc.text(text, (pageWidth - textWidth) / 2, yPos);
-    yPos += fontSize * 0.5;
-  };
+  // ── Branding Colors ──
+  const primaryColor = [245, 158, 11]; // Amber-500
+  const secondaryColor = [234, 88, 12]; // Orange-600
+  const grayColor = [107, 114, 128]; // Gray-500
 
-  // ── Helper: Add left-aligned text ──
-  const addLeft = (text: string, fontSize: number, style: string = 'normal') => {
-    doc.setFontSize(fontSize);
-    doc.setFont('helvetica', style as 'normal' | 'bold');
+  // ── Helper: Add a styled header ──
+  const addHeader = (text: string) => {
+    doc.setFillColor(254, 252, 232); // amber-50
+    doc.rect(15, yPos - 6, pageWidth - 30, 10, 'F');
+    
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
     doc.text(text, 20, yPos);
-    yPos += fontSize * 0.5;
+    
+    yPos += 10;
+    doc.setTextColor(0, 0, 0); // Reset
   };
 
-  // ── Helper: Add a divider line ──
-  const addDivider = () => {
-    doc.setDrawColor(200, 200, 200);
-    doc.line(20, yPos, pageWidth - 20, yPos);
-    yPos += 8;
+  // ── Helper: Add label-value pair ──
+  const addRow = (label: string, value: string, isBold: boolean = false) => {
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(75, 85, 99);
+    doc.text(label, 20, yPos);
+    
+    doc.setFont('helvetica', isBold ? 'bold' : 'normal');
+    doc.setTextColor(0, 0, 0);
+    doc.text(value, pageWidth - 20, yPos, { align: 'right' });
+    
+    yPos += 7;
   };
 
   // ────────────────────────────────────────
-  // REPORT HEADER
+  // 1. REPORT HEADER & LOGO
   // ────────────────────────────────────────
-  addCentered('SolarCalcGT', 24, 'bold');
-  addCentered('Solar System Estimation Report', 14, 'normal');
-  yPos += 2;
-  addCentered(`Date: ${new Date().toLocaleDateString('en-GB')}`, 10, 'normal');
-  yPos += 5;
-  addDivider();
-
-  // ────────────────────────────────────────
-  // SYSTEM OVERVIEW
-  // ────────────────────────────────────────
-  addLeft('SYSTEM OVERVIEW', 14, 'bold');
-  yPos += 4;
-  addLeft(`Total Load (with surge): ${totalLoad.toLocaleString()} W`, 11);
-  addLeft(`Running Load: ${runningLoad.toLocaleString()} W`, 11);
-  addLeft(`Daily Energy: ${dailyEnergy.toLocaleString()} Wh (${(dailyEnergy / 1000).toFixed(1)} kWh)`, 11);
-  addLeft(`Load Shedding: ${loadSheddingHours} hours/day`, 11);
-  yPos += 5;
-  addDivider();
-
-  // ────────────────────────────────────────
-  // SELECTED PLAN
-  // ────────────────────────────────────────
-  addLeft(`SELECTED PLAN: ${plan.nameEn.toUpperCase()}`, 14, 'bold');
-  yPos += 4;
-  addLeft(`Inverter: ${plan.inverter.brand} ${plan.inverter.model} (${plan.inverter.capacity})`, 11);
-  addLeft(`Solar Panels: ${plan.panelCount} x ${plan.panel.capacity} (${plan.panel.brand} ${plan.panel.model})`, 11);
-  addLeft(`Battery: ${plan.batteryCount} x ${plan.battery.capacity} (${plan.battery.brand}) [${plan.voltage}V system]`, 11);
-  addLeft(`Backup Time: ${plan.backupHours} hours`, 11);
-  yPos += 5;
-  addDivider();
-
-  // ────────────────────────────────────────
-  // COST BREAKDOWN
-  // ────────────────────────────────────────
-  addLeft('COST BREAKDOWN (BDT)', 14, 'bold');
-  yPos += 4;
-
-  const formatAmt = (n: number) => 'BDT ' + n.toLocaleString('en-IN');
-
-  addLeft(`Solar Panels (${plan.panelCount} x ${plan.panel.brand}):`, 11);
-  doc.setFontSize(11);
-  doc.text(formatAmt(plan.panelCost), pageWidth - 20, yPos - 5.5, { align: 'right' });
-
-  addLeft(`Inverter (${plan.inverter.brand} ${plan.inverter.model}):`, 11);
-  doc.text(formatAmt(plan.inverterCost), pageWidth - 20, yPos - 5.5, { align: 'right' });
-
-  addLeft(`Battery System (${plan.batteryCount} x ${plan.battery.model}):`, 11);
-  doc.text(formatAmt(plan.batteryCost), pageWidth - 20, yPos - 5.5, { align: 'right' });
-
-  addLeft(`Installation & Wiring:`, 11);
-  doc.text(formatAmt(plan.installationCost), pageWidth - 20, yPos - 5.5, { align: 'right' });
-
-  yPos += 3;
-  doc.setDrawColor(0, 0, 0);
-  doc.line(20, yPos - 2, pageWidth - 20, yPos - 2);
-  yPos += 2;
-
-  doc.setFontSize(13);
+  // Blue/Amber gradient-like header bar
+  doc.setFillColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+  doc.rect(0, 0, pageWidth, 40, 'F');
+  
+  doc.setFontSize(28);
   doc.setFont('helvetica', 'bold');
-  doc.text('GRAND TOTAL:', 20, yPos);
-  doc.text(formatAmt(plan.totalCost), pageWidth - 20, yPos, { align: 'right' });
-  yPos += 10;
+  doc.setTextColor(255, 255, 255);
+  doc.text('SolarCalcGT', 20, 25);
+  
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(254, 243, 199); // amber-100
+  doc.text('Smart Solar Advisory for Bangladesh', 20, 32);
 
-  addDivider();
+  doc.setFontSize(10);
+  doc.setTextColor(255, 255, 255);
+  doc.text(`Report Date: ${new Date().toLocaleDateString('en-GB')}`, pageWidth - 20, 25, { align: 'right' });
+  
+  yPos = 55;
 
   // ────────────────────────────────────────
-  // ROI SUMMARY
+  // 2. CUSTOMER & SYSTEM OVERVIEW
+  // ────────────────────────────────────────
+  if (contactInfo && (contactInfo.email || contactInfo.phone)) {
+    addHeader('CUSTOMER INFORMATION');
+    if (contactInfo.email) addRow('Email Address:', contactInfo.email);
+    if (contactInfo.phone) addRow('Phone Number:', contactInfo.phone);
+    yPos += 5;
+  }
+
+  addHeader('SYSTEM REQUIREMENTS OVERVIEW');
+  addRow('Total Load (with surge):', `${totalLoad.toLocaleString()} W`, true);
+  addRow('Running Load:', `${runningLoad.toLocaleString()} W`);
+  addRow('Daily Energy Consumption:', `${dailyEnergy.toLocaleString()} Wh (${(dailyEnergy / 1000).toFixed(1)} kWh)`);
+  addRow('Load Shedding Protection:', `${loadSheddingHours} hours/day`);
+  yPos += 5;
+
+  // ────────────────────────────────────────
+  // 3. RECOMMENDED SOLUTION
+  // ────────────────────────────────────────
+  addHeader(`RECOMMENDED SOLUTION: ${plan.nameEn.toUpperCase()}`);
+  addRow('Inverter Capacity:', plan.inverter.capacity, true);
+  addRow('Inverter Brand/Model:', `${plan.inverter.brand} ${plan.inverter.model}`);
+  addRow('Solar Panels:', `${plan.panelCount} x 550W (${plan.panel.brand})`);
+  addRow('Battery System:', `${plan.batteryCount} x ${plan.battery.capacity} (${plan.battery.brand})`);
+  addRow('System Voltage:', `${plan.voltage}V DC`);
+  addRow('Estimated Backup Time:', `${plan.backupHours} hours`, true);
+  yPos += 5;
+
+  // ────────────────────────────────────────
+  // 4. COST BREAKDOWN
+  // ────────────────────────────────────────
+  addHeader('FINANCIAL ESTIMATE (BDT)');
+  const formatAmt = (n: number) => 'TK ' + n.toLocaleString('en-IN');
+
+  addRow('Solar Panels Cost:', formatAmt(plan.panelCost));
+  addRow('Inverter System Cost:', formatAmt(plan.inverterCost));
+  addRow('Battery Bank Cost:', formatAmt(plan.batteryCost));
+  addRow('Installation, Wiring & Structures:', formatAmt(plan.installationCost));
+  
+  yPos -= 2;
+  doc.setDrawColor(229, 231, 235);
+  doc.line( pageWidth / 2, yPos, pageWidth - 20, yPos);
+  yPos += 7;
+  
+  doc.setFontSize(14);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+  doc.text('TOTAL ESTIMATED INVESTMENT:', 20, yPos);
+  doc.text(formatAmt(plan.totalCost), pageWidth - 20, yPos, { align: 'right' });
+  yPos += 15;
+
+  // ────────────────────────────────────────
+  // 5. ROI & SAVINGS
   // ────────────────────────────────────────
   if (roi && roi.monthlySavings > 0) {
-    addLeft('RETURN ON INVESTMENT (ROI)', 14, 'bold');
-    yPos += 4;
-    addLeft(`Estimated Monthly Savings: ${formatAmt(roi.monthlySavings)}`, 11);
-    addLeft(`Payback Period: ${roi.paybackYears} years`, 11);
-    addLeft(`10-Year Net Savings: ${formatAmt(roi.tenYearSavings)}`, 11);
+    if (yPos > pageHeight - 60) { doc.addPage(); yPos = 25; }
+    
+    addHeader('RETURN ON INVESTMENT (ROI)');
+    addRow('Estimated Monthly Savings:', formatAmt(roi.monthlySavings), true);
+    addRow('Payback Period:', `${roi.paybackYears} years`, true);
+    addRow('10-Year Net Savings:', formatAmt(roi.tenYearSavings), true);
+    
     yPos += 5;
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'italic');
+    doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
+    doc.text('* Based on average Bangladesh electricity rate of TK 8.50/unit.', 20, yPos);
+    yPos += 10;
+  }
 
-    // 10-year projection table
-    addLeft('10-YEAR SAVINGS PROJECTION', 12, 'bold');
-    yPos += 4;
-    for (let year = 1; year <= 10; year++) {
-      const cumulative = roi.monthlySavings * 12 * year;
-      const net = cumulative - plan.totalCost;
-      addLeft(
-        `Year ${year}: Cumulative Savings ${formatAmt(cumulative)} | Net: ${formatAmt(net)}`,
-        9
-      );
+  // ────────────────────────────────────────
+  // FOOTER & CREDITS
+  // ────────────────────────────────────────
+  const addFooterOnAllPages = () => {
+    const totalPages = doc.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      
+      // Gray line
+      doc.setDrawColor(229, 231, 235);
+      doc.line(15, pageHeight - 25, pageWidth - 15, pageHeight - 25);
+      
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
+      
+      // Left: Policy info
+      doc.text('Complies with SREDA guidelines & Net Metering Policy 2018', 20, pageHeight - 15);
+      
+      // Right: Page number
+      doc.text(`Page ${i} of ${totalPages}`, pageWidth - 20, pageHeight - 15, { align: 'right' });
+      
+      // Center: Made by Kryton System
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+      doc.text('made by kryton system', pageWidth / 2, pageHeight - 15, { align: 'center' });
     }
-    yPos += 5;
-    addDivider();
-  }
+  };
 
-  // ────────────────────────────────────────
-  // FOOTER
-  // ────────────────────────────────────────
-  yPos += 5;
-  addCentered('Prepared by SolarCalcGT', 10, 'bold');
-  addCentered('Smart Solar Advisory System for Bangladesh', 9, 'normal');
-  addCentered('All products comply with SREDA guidelines', 8, 'normal');
-  addCentered('Supports Bangladesh Net Metering Policy 2018 (Updated 2025)', 8, 'normal');
-
-  // Add footer on each page
-  const pageCount = doc.getNumberOfPages();
-  for (let i = 1; i <= pageCount; i++) {
-    doc.setPage(i);
-    doc.setFontSize(8);
-    doc.setFont('helvetica', 'normal');
-    doc.text(
-      'SolarCalcGT Report | Generated: ' + new Date().toLocaleString('en-GB'),
-      pageWidth / 2,
-      doc.internal.pageSize.getHeight() - 10,
-      { align: 'center' }
-    );
-  }
+  addFooterOnAllPages();
 
   // Download the PDF
-  doc.save('SolarCalcGT-Report.pdf');
+  doc.save(`SolarCalcGT-Report-${new Date().getTime()}.pdf`);
 }
+
