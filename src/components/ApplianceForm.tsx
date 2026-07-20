@@ -78,21 +78,21 @@ export default function ApplianceForm({ onCalculate }: ApplianceFormProps) {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 space-y-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 sm:space-y-10">
       {/* ──── STEP 1: Appliance Selection ──── */}
       <section>
         <div className="flex items-center gap-3 mb-2">
-          <span className="bg-amber-100 text-amber-800 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm">
+          <span className="bg-green-100 text-green-800 rounded-full w-10 h-10 flex items-center justify-center font-bold text-sm sm:text-base">
             1
           </span>
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800">
             {t('app.step1')}
           </h2>
         </div>
-        <p className="text-gray-500 mb-6 ml-11">{t('app.step1Desc')}</p>
+        <p className="text-gray-500 text-sm sm:text-base mb-6 ml-13 sm:ml-14">{t('app.step1Desc')}</p>
 
         {/* Appliance Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {appliances.map(app => {
             const qty = quantities[app.id] || 0;
             const isSelected = qty > 0;
@@ -102,22 +102,22 @@ export default function ApplianceForm({ onCalculate }: ApplianceFormProps) {
               <div
                 key={app.id}
                 className={`
-                  rounded-xl border-2 p-4 transition-all duration-200
+                  rounded-xl border-2 p-4 sm:p-5 transition-all duration-200
                   ${isSelected
-                    ? 'border-amber-400 bg-amber-50 shadow-md'
-                    : 'border-gray-200 bg-white hover:border-amber-200 hover:shadow-sm'
+                    ? 'border-green-400 bg-green-50 shadow-md'
+                    : 'border-gray-200 bg-white hover:border-green-200 hover:shadow-sm'
                   }
                 `}
               >
                 {/* Appliance Header */}
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="text-3xl">{app.icon}</span>
+                  <span className="text-3xl sm:text-4xl">{app.icon}</span>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-gray-800 text-sm truncate">
+                    <h3 className="font-semibold text-gray-800 text-sm sm:text-base truncate">
                       {name}
                     </h3>
                     <span className={`
-                      inline-block text-xs px-2 py-0.5 rounded-full font-medium
+                      inline-block text-xs sm:text-sm px-2 py-0.5 rounded-full font-medium
                       ${app.isMotor
                         ? 'bg-red-100 text-red-700'
                         : 'bg-gray-100 text-gray-600'
@@ -131,13 +131,13 @@ export default function ApplianceForm({ onCalculate }: ApplianceFormProps) {
 
                 {/* Quantity Input */}
                 <div className="mb-2">
-                  <label className="text-xs text-gray-500 block mb-1">
+                  <label className="text-xs sm:text-sm text-gray-500 block mb-1">
                     {t('input.quantity')}
                   </label>
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => updateQuantity(app.id, qty - 1)}
-                      className="w-9 h-9 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-lg flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-lg sm:text-xl flex items-center justify-center transition-colors cursor-pointer"
                     >
                       −
                     </button>
@@ -147,11 +147,11 @@ export default function ApplianceForm({ onCalculate }: ApplianceFormProps) {
                       max="20"
                       value={qty}
                       onChange={e => updateQuantity(app.id, parseInt(e.target.value) || 0)}
-                      className="w-14 h-9 text-center rounded-lg border border-gray-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400"
+                      className="w-16 h-10 sm:h-11 text-center rounded-lg border border-gray-300 text-sm sm:text-base font-semibold focus:outline-none focus:ring-2 focus:ring-green-400"
                     />
                     <button
                       onClick={() => updateQuantity(app.id, qty + 1)}
-                      className="w-9 h-9 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-lg flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-lg sm:text-xl flex items-center justify-center transition-colors cursor-pointer"
                     >
                       +
                     </button>
@@ -161,7 +161,7 @@ export default function ApplianceForm({ onCalculate }: ApplianceFormProps) {
                 {/* Hours Input */}
                 {isSelected && (
                   <div className="animate-in fade-in">
-                    <label className="text-xs text-gray-500 block mb-1">
+                    <label className="text-xs sm:text-sm text-gray-500 block mb-1">
                       {t('input.hoursPerDay')}
                     </label>
                     <div className="flex items-center gap-2">
@@ -172,9 +172,9 @@ export default function ApplianceForm({ onCalculate }: ApplianceFormProps) {
                         step="0.5"
                         value={hours[app.id] || 0}
                         onChange={e => updateHours(app.id, parseFloat(e.target.value))}
-                        className="flex-1 h-2 accent-amber-500 cursor-pointer"
+                        className="flex-1 h-2 accent-green-500 cursor-pointer"
                       />
-                      <span className="text-sm font-semibold text-amber-700 w-12 text-right">
+                      <span className="text-sm sm:text-base font-semibold text-green-700 w-14 text-right">
                         {hours[app.id] || 0}h
                       </span>
                     </div>
@@ -189,23 +189,23 @@ export default function ApplianceForm({ onCalculate }: ApplianceFormProps) {
       {/* ──── STEP 2: Additional Information ──── */}
       <section>
         <div className="flex items-center gap-3 mb-2">
-          <span className="bg-amber-100 text-amber-800 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm">
+          <span className="bg-green-100 text-green-800 rounded-full w-10 h-10 flex items-center justify-center font-bold text-sm sm:text-base">
             2
           </span>
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800">
             {t('app.step2')}
           </h2>
         </div>
-        <p className="text-gray-500 mb-6 ml-11">{t('app.step2Desc')}</p>
+        <p className="text-gray-500 text-sm sm:text-base mb-6 ml-13 sm:ml-14">{t('app.step2Desc')}</p>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-6 shadow-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div className="bg-white rounded-xl border border-gray-200 p-6 sm:p-8 space-y-6 sm:space-y-8 shadow-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
             {/* Load Shedding Hours */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">
+              <label className="block text-sm sm:text-base font-semibold text-gray-700 mb-1">
                 {t('input.loadShedding')} *
               </label>
-              <p className="text-xs text-gray-400 mb-2">{t('input.loadSheddingDesc')}</p>
+              <p className="text-xs sm:text-sm text-gray-400 mb-2">{t('input.loadSheddingDesc')}</p>
               <div className="flex items-center gap-3">
                 <input
                   type="range"
@@ -214,9 +214,9 @@ export default function ApplianceForm({ onCalculate }: ApplianceFormProps) {
                   step="0.5"
                   value={loadSheddingHours}
                   onChange={e => setLoadSheddingHours(parseFloat(e.target.value))}
-                  className="flex-1 h-2 accent-amber-500 cursor-pointer"
+                  className="flex-1 h-2 accent-green-500 cursor-pointer"
                 />
-                <span className="text-lg font-bold text-amber-700 min-w-[3rem] text-right">
+                <span className="text-lg sm:text-xl font-bold text-green-700 min-w-[3rem] text-right">
                   {loadSheddingHours}h
                 </span>
               </div>
@@ -224,28 +224,28 @@ export default function ApplianceForm({ onCalculate }: ApplianceFormProps) {
 
             {/* Budget */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">
+              <label className="block text-sm sm:text-base font-semibold text-gray-700 mb-1">
                 {t('input.budget')}
               </label>
-              <p className="text-xs text-gray-400 mb-2">{t('input.budgetOptional')}</p>
+              <p className="text-xs sm:text-sm text-gray-400 mb-2">{t('input.budgetOptional')}</p>
               <input
                 type="number"
                 value={budget}
                 onChange={e => setBudget(e.target.value)}
                 placeholder={t('input.budgetPlaceholder')}
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-green-400 focus:border-transparent"
               />
             </div>
 
             {/* House Type */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">
+              <label className="block text-sm sm:text-base font-semibold text-gray-700 mb-1">
                 {t('input.houseType')}
               </label>
               <select
                 value={houseType}
                 onChange={e => setHouseType(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent cursor-pointer"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 text-sm sm:text-base bg-white focus:outline-none focus:ring-2 focus:ring-green-400 focus:border-transparent cursor-pointer"
               >
                 <option value="">{t('input.selectHouseType')}</option>
                 {houseTypes.map(ht => (
@@ -258,13 +258,13 @@ export default function ApplianceForm({ onCalculate }: ApplianceFormProps) {
 
             {/* District */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">
+              <label className="block text-sm sm:text-base font-semibold text-gray-700 mb-1">
                 {t('input.district')}
               </label>
               <select
                 value={district}
                 onChange={e => setDistrict(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent cursor-pointer"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 text-sm sm:text-base bg-white focus:outline-none focus:ring-2 focus:ring-green-400 focus:border-transparent cursor-pointer"
               >
                 <option value="">{t('input.selectDistrict')}</option>
                 {districts.map(d => (
@@ -277,16 +277,16 @@ export default function ApplianceForm({ onCalculate }: ApplianceFormProps) {
 
             {/* Monthly Bill */}
             <div className="sm:col-span-2">
-              <label className="block text-sm font-semibold text-gray-700 mb-1">
+              <label className="block text-sm sm:text-base font-semibold text-gray-700 mb-1">
                 {t('input.monthlyBill')}
               </label>
-              <p className="text-xs text-gray-400 mb-2">{t('input.monthlyBillDesc')}</p>
+              <p className="text-xs sm:text-sm text-gray-400 mb-2">{t('input.monthlyBillDesc')}</p>
               <input
                 type="number"
                 value={monthlyBill}
                 onChange={e => setMonthlyBill(e.target.value)}
                 placeholder={t('input.monthlyBillPlaceholder')}
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-green-400 focus:border-transparent"
               />
             </div>
           </div>
@@ -295,7 +295,7 @@ export default function ApplianceForm({ onCalculate }: ApplianceFormProps) {
 
       {/* Error Message */}
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-red-700 text-sm text-center">
+        <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-red-700 text-sm sm:text-base text-center">
           ⚠️ {error}
         </div>
       )}
@@ -305,8 +305,8 @@ export default function ApplianceForm({ onCalculate }: ApplianceFormProps) {
         <button
           onClick={handleCalculate}
           className="
-            bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600
-            text-white font-bold text-lg px-10 py-4 rounded-xl
+            bg-gradient-to-r from-green-500 to-green-500 hover:from-green-600 hover:to-green-600
+            text-white font-bold text-lg sm:text-xl px-10 sm:px-12 py-4 sm:py-5 rounded-xl
             shadow-lg hover:shadow-xl transform hover:-translate-y-0.5
             transition-all duration-200 cursor-pointer
           "

@@ -5,6 +5,7 @@
  */
 
 import { Appliance, Product, HouseType, District } from './types';
+import { getProducts, initializeDefaultProducts } from './adminService';
 
 // ─────────────────────────────────────────────
 // Common Bangladeshi household appliances
@@ -85,10 +86,9 @@ export const appliances: Appliance[] = [
 ];
 
 // ─────────────────────────────────────────────
-// SREDA-Approved Products (Mock Data)
-// Inverters, solar panels, and batteries
+// DEFAULT SEED DATA - used when localStorage is empty
 // ─────────────────────────────────────────────
-export const products: Product[] = [
+export const defaultProducts: Product[] = [
   // ── Inverters (SREDA Approved) ──
   {
     id: 'inv-voltronic-1kw',
@@ -245,6 +245,27 @@ export const products: Product[] = [
     sredaApproved: true,
   },
 ];
+
+/**
+ * Get live products from localStorage (admin-managed)
+ * Initializes with defaults on first call
+ */
+export function loadProducts(): Product[] {
+  initializeDefaultProducts(defaultProducts);
+  return [
+    ...getProducts('inverter'),
+    ...getProducts('panel'),
+    ...getProducts('battery'),
+  ];
+}
+
+/**
+ * Get products of a single type from localStorage
+ */
+export function loadProductsByType(type: 'inverter' | 'panel' | 'battery'): Product[] {
+  initializeDefaultProducts(defaultProducts);
+  return getProducts(type);
+}
 
 // ─────────────────────────────────────────────
 // Pricing Reference Data (Bangladesh 2025)

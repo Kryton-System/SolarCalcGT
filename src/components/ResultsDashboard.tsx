@@ -11,8 +11,8 @@
 
 import { useMemo, useState } from 'react';
 import { useLanguage } from '../LanguageContext';
-import { ApplianceInput, SystemPlan, ROIResult } from '../types';
-import { products } from '../data';
+import { ApplianceInput, SystemPlan, ROIResult, Product } from '../types';
+import { loadProducts } from '../data';
 import {
   calculateTotalLoad,
   calculateRunningLoad,
@@ -66,6 +66,9 @@ export default function ResultsDashboard({
   const recommendedInverter = useMemo(() => getRecommendedInverter(inverterCapacity), [inverterCapacity]);
   const recommendedPanel = useMemo(() => getRecommendedPanel(), []);
   const solarPanels = useMemo(() => calculateSolarPanels(dailyEnergy), [dailyEnergy]);
+  
+  // Load all products from localStorage (admin-managed)
+  const allProducts = useMemo(() => loadProducts(), []);
   const plans = useMemo(
     () => generatePlans(applianceInputs, loadSheddingHours),
     [applianceInputs, loadSheddingHours]
@@ -115,62 +118,62 @@ export default function ResultsDashboard({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 sm:space-y-10">
       {/* ──── Back Button ──── */}
       <button
         onClick={onBack}
-        className="text-amber-700 hover:text-amber-800 font-medium text-sm flex items-center gap-1 cursor-pointer"
+        className="text-green-700 hover:text-green-800 font-medium text-sm sm:text-base flex items-center gap-1 cursor-pointer"
       >
         {t('app.back')}
       </button>
 
       {/* ──── Summary Metrics ──── */}
       <section>
-        <h2 className="text-2xl font-bold text-gray-800 mb-4">{t('results.title')}</h2>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-4 sm:mb-6">{t('results.title')}</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {/* Total Load */}
-          <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{t('results.totalLoad')}</p>
-            <p className="text-2xl font-bold text-gray-800">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 shadow-sm">
+            <p className="text-xs sm:text-sm text-gray-500 uppercase tracking-wide mb-1">{t('results.totalLoad')}</p>
+            <p className="text-2xl sm:text-3xl font-bold text-gray-800">
               {formatNumber(totalLoad, language)}
-              <span className="text-sm font-normal text-gray-500 ml-1">{t('results.watts')}</span>
+              <span className="text-sm sm:text-base font-normal text-gray-500 ml-1">{t('results.watts')}</span>
             </p>
-            <p className="text-xs text-amber-600 mt-1">
+            <p className="text-xs sm:text-sm text-green-600 mt-1">
               {t('results.runningLoad')}: {formatNumber(runningLoad, language)}{t('results.watts')}
             </p>
           </div>
 
           {/* Daily Energy */}
-          <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{t('results.dailyEnergy')}</p>
-            <p className="text-2xl font-bold text-gray-800">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 shadow-sm">
+            <p className="text-xs sm:text-sm text-gray-500 uppercase tracking-wide mb-1">{t('results.dailyEnergy')}</p>
+            <p className="text-2xl sm:text-3xl font-bold text-gray-800">
               {formatNumber(dailyEnergy, language)}
-              <span className="text-sm font-normal text-gray-500 ml-1">{t('results.wh')}</span>
+              <span className="text-sm sm:text-base font-normal text-gray-500 ml-1">{t('results.wh')}</span>
             </p>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs sm:text-sm text-gray-500 mt-1">
               ≈ {(dailyEnergy / 1000).toFixed(1)} {t('results.kwh')}
             </p>
           </div>
 
           {/* Inverter */}
-          <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{t('results.inverter')}</p>
-            <p className="text-lg font-bold text-gray-800">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 shadow-sm">
+            <p className="text-xs sm:text-sm text-gray-500 uppercase tracking-wide mb-1">{t('results.inverter')}</p>
+            <p className="text-lg sm:text-xl font-bold text-gray-800">
               {recommendedInverter.brand}
             </p>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm sm:text-base text-gray-600">
               {recommendedInverter.model} ({recommendedInverter.capacity})
             </p>
           </div>
 
           {/* Solar Panels */}
-          <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{t('results.panels')}</p>
-            <p className="text-2xl font-bold text-gray-800">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 shadow-sm">
+            <p className="text-xs sm:text-sm text-gray-500 uppercase tracking-wide mb-1">{t('results.panels')}</p>
+            <p className="text-2xl sm:text-3xl font-bold text-gray-800">
               {solarPanels.panelCount}
-              <span className="text-sm font-normal text-gray-500 ml-1">{t('results.panelsLabel')}</span>
+              <span className="text-sm sm:text-base font-normal text-gray-500 ml-1">{t('results.panelsLabel')}</span>
             </p>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs sm:text-sm text-gray-500 mt-1">
               {recommendedPanel.brand} {recommendedPanel.capacity}
             </p>
           </div>
@@ -178,7 +181,7 @@ export default function ResultsDashboard({
 
         {/* Surge Note */}
         {hasMotor && (
-          <p className="text-xs text-amber-600 mt-3 ml-1">
+          <p className="text-xs sm:text-sm text-green-600 mt-3 ml-1">
             {t('results.surgeNote')}
           </p>
         )}
@@ -186,8 +189,8 @@ export default function ResultsDashboard({
 
       {/* ──── Plan Comparison Cards ──── */}
       <section>
-        <h3 className="text-xl font-bold text-gray-800 mb-4">{t('plans.title')}</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4 sm:mb-6">{t('plans.title')}</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           {plans.map((plan, index) => {
             const colors = planColors[index];
             const isSelected = index === selectedPlanIndex;
@@ -197,7 +200,7 @@ export default function ResultsDashboard({
               <div
                 key={plan.planType}
                 className={`
-                  rounded-xl border-2 p-5 transition-all duration-200 cursor-pointer relative
+                  rounded-xl border-2 p-5 sm:p-6 transition-all duration-200 cursor-pointer relative
                   ${isSelected
                     ? `${colors.border} ${colors.bg} shadow-lg ring-2 ${colors.ring}`
                     : `border-gray-200 bg-white hover:border-gray-300 hover:shadow-md`
@@ -208,7 +211,7 @@ export default function ResultsDashboard({
                 {/* Best Value Badge for Standard */}
                 {index === 1 && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <span className="bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">
+                    <span className="bg-green-500 text-white text-xs sm:text-sm font-bold px-3 sm:px-4 py-1 rounded-full shadow">
                       {t('plans.bestValue')}
                     </span>
                   </div>
@@ -216,19 +219,19 @@ export default function ResultsDashboard({
 
                 {/* Plan Header */}
                 <div className="text-center mb-4">
-                  <span className={`inline-block text-xs font-bold px-3 py-1 rounded-full mb-2 ${colors.badge}`}>
+                  <span className={`inline-block text-xs sm:text-sm font-bold px-3 py-1 rounded-full mb-2 ${colors.badge}`}>
                     {planTags[index]}
                   </span>
-                  <h4 className="text-lg font-bold text-gray-800">
+                  <h4 className="text-lg sm:text-xl font-bold text-gray-800">
                     {language === 'bn' ? plan.nameBn : plan.nameEn}
                   </h4>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs sm:text-sm text-gray-500 mt-1">
                     {language === 'bn' ? plan.descriptionBn : plan.descriptionEn}
                   </p>
                 </div>
 
                 {/* Plan Details */}
-                <div className="space-y-2 text-sm">
+                <div className="space-y-2 sm:space-y-3 text-sm sm:text-base">
                   <div className="flex justify-between">
                     <span className="text-gray-500">{t('plans.inverter')}:</span>
                     <span className="font-medium text-gray-800 text-right">
@@ -256,11 +259,11 @@ export default function ResultsDashboard({
                 </div>
 
                 {/* Price */}
-                <div className="mt-4 pt-3 border-t border-gray-200 text-center">
-                  <p className="text-2xl font-bold text-gray-800">
+                <div className="mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-gray-200 text-center">
+                  <p className="text-2xl sm:text-3xl font-bold text-gray-800">
                     {formatBDT(plan.totalCost, language)}
                   </p>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs sm:text-sm text-gray-400 mt-1">
                     {language === 'bn' ? plan.recommendedForBn : plan.recommendedForEn}
                   </p>
                 </div>
@@ -268,9 +271,9 @@ export default function ResultsDashboard({
                 {/* Select Button */}
                 <button
                   className={`
-                    w-full mt-4 py-2.5 rounded-lg font-semibold text-sm transition-all cursor-pointer
+                    w-full mt-4 py-2.5 sm:py-3 rounded-lg font-semibold text-sm sm:text-base transition-all cursor-pointer
                     ${isSelected
-                      ? 'bg-amber-500 text-white shadow-md'
+                      ? 'bg-green-500 text-white shadow-md'
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }
                   `}
@@ -285,67 +288,67 @@ export default function ResultsDashboard({
 
       {/* ──── Cost Breakdown Table ──── */}
       <section>
-        <h3 className="text-xl font-bold text-gray-800 mb-4">{t('cost.title')}</h3>
+        <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4 sm:mb-6">{t('cost.title')}</h3>
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm sm:text-base">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="text-left px-4 py-3 font-semibold text-gray-600">{t('cost.component')}</th>
-                <th className="text-left px-4 py-3 font-semibold text-gray-600 hidden sm:table-cell">{t('cost.details')}</th>
-                <th className="text-right px-4 py-3 font-semibold text-gray-600">{t('cost.amount')}</th>
+                <th className="text-left px-4 sm:px-5 py-3 sm:py-4 font-semibold text-gray-600">{t('cost.component')}</th>
+                <th className="text-left px-4 sm:px-5 py-3 sm:py-4 font-semibold text-gray-600 hidden sm:table-cell">{t('cost.details')}</th>
+                <th className="text-right px-4 sm:px-5 py-3 sm:py-4 font-semibold text-gray-600">{t('cost.amount')}</th>
               </tr>
             </thead>
             <tbody>
               {/* Solar Panels */}
               <tr className="border-b border-gray-100">
-                <td className="px-4 py-3">
-                  <span className="text-lg mr-2">☀️</span>
-                  {t('cost.panels')}
+                <td className="px-4 sm:px-5 py-3 sm:py-4">
+                  <span className="text-lg sm:text-xl mr-2">☀️</span>
+                  <span className="text-sm sm:text-base">{t('cost.panels')}</span>
                 </td>
-                <td className="px-4 py-3 text-gray-500 hidden sm:table-cell">
+                <td className="px-4 sm:px-5 py-3 sm:py-4 text-gray-500 text-sm hidden sm:table-cell">
                   {selectedPlan.panelCount} × {selectedPlan.panel.brand} {selectedPlan.panel.capacity} @ {formatBDT(selectedPlan.panel.priceBdt, language)}/{t('cost.perPanel')}
                 </td>
-                <td className="px-4 py-3 text-right font-semibold">
+                <td className="px-4 sm:px-5 py-3 sm:py-4 text-right font-semibold text-sm sm:text-base">
                   {formatBDT(selectedPlan.panelCost, language)}
                 </td>
               </tr>
 
               {/* Inverter */}
               <tr className="border-b border-gray-100">
-                <td className="px-4 py-3">
-                  <span className="text-lg mr-2">⚡</span>
-                  {t('cost.inverter')}
+                <td className="px-4 sm:px-5 py-3 sm:py-4">
+                  <span className="text-lg sm:text-xl mr-2">⚡</span>
+                  <span className="text-sm sm:text-base">{t('cost.inverter')}</span>
                 </td>
-                <td className="px-4 py-3 text-gray-500 hidden sm:table-cell">
+                <td className="px-4 sm:px-5 py-3 sm:py-4 text-gray-500 text-sm hidden sm:table-cell">
                   {selectedPlan.inverter.brand} {selectedPlan.inverter.model} ({selectedPlan.inverter.capacity})
-                  {selectedPlan.planType === 'premium' ? ` — ${t('plans.hybrid')}` : ''}
+                  {selectedPlan.planType === 'premium' ? ` - ${t('plans.hybrid')}` : ''}
                 </td>
-                <td className="px-4 py-3 text-right font-semibold">
+                <td className="px-4 sm:px-5 py-3 sm:py-4 text-right font-semibold text-sm sm:text-base">
                   {formatBDT(selectedPlan.inverterCost, language)}
                 </td>
               </tr>
 
               {/* Battery */}
               <tr className="border-b border-gray-100">
-                <td className="px-4 py-3">
-                  <span className="text-lg mr-2">🔋</span>
-                  {t('cost.battery')}
+                <td className="px-4 sm:px-5 py-3 sm:py-4">
+                  <span className="text-lg sm:text-xl mr-2">🔋</span>
+                  <span className="text-sm sm:text-base">{t('cost.battery')}</span>
                 </td>
-                <td className="px-4 py-3 text-gray-500 hidden sm:table-cell">
+                <td className="px-4 sm:px-5 py-3 sm:py-4 text-gray-500 text-sm hidden sm:table-cell">
                   {selectedPlan.batteryCount} × {selectedPlan.battery.model} [{selectedPlan.voltage}V {t('plans.backup')}: {selectedPlan.backupHours}{t('plans.hours')}]
                 </td>
-                <td className="px-4 py-3 text-right font-semibold">
+                <td className="px-4 sm:px-5 py-3 sm:py-4 text-right font-semibold text-sm sm:text-base">
                   {formatBDT(selectedPlan.batteryCost, language)}
                 </td>
               </tr>
 
               {/* Installation */}
               <tr className="border-b border-gray-100">
-                <td className="px-4 py-3">
-                  <span className="text-lg mr-2">🔧</span>
-                  {t('cost.installation')}
+                <td className="px-4 sm:px-5 py-3 sm:py-4">
+                  <span className="text-lg sm:text-xl mr-2">🔧</span>
+                  <span className="text-sm sm:text-base">{t('cost.installation')}</span>
                 </td>
-                <td className="px-4 py-3 text-gray-500 hidden sm:table-cell">
+                <td className="px-4 sm:px-5 py-3 sm:py-4 text-gray-500 text-sm hidden sm:table-cell">
                   {selectedPlan.planType === 'premium'
                     ? 'Premium'
                     : selectedPlan.planType === 'standard'
@@ -353,27 +356,27 @@ export default function ResultsDashboard({
                       : 'Basic'}{' '}
                   Installation
                 </td>
-                <td className="px-4 py-3 text-right font-semibold">
+                <td className="px-4 sm:px-5 py-3 sm:py-4 text-right font-semibold text-sm sm:text-base">
                   {formatBDT(selectedPlan.installationCost, language)}
                 </td>
               </tr>
 
               {/* Total */}
-              <tr className="bg-amber-50">
-                <td className="px-4 py-4 font-bold text-gray-800 text-base">
+              <tr className="bg-green-50">
+                <td className="px-4 sm:px-5 py-4 sm:py-5 font-bold text-gray-800 text-base sm:text-lg">
                   {t('cost.total')}
                 </td>
-                <td className="px-4 py-4 hidden sm:table-cell">
+                <td className="px-4 sm:px-5 py-4 sm:py-5 text-sm hidden sm:table-cell">
                   {budget > 0 && selectedPlan.totalCost <= budget && (
-                    <span className="text-emerald-600 font-medium text-xs">{t('cost.budgetNote')}</span>
+                    <span className="text-emerald-600 font-medium text-xs sm:text-sm">{t('cost.budgetNote')}</span>
                   )}
                   {budget > 0 && selectedPlan.totalCost > budget && (
-                    <span className="text-amber-600 font-medium text-xs">
+                    <span className="text-green-600 font-medium text-xs sm:text-sm">
                       {t('cost.overBudgetNote')} {formatBDT(selectedPlan.totalCost - budget, language)}
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-4 text-right font-bold text-amber-700 text-lg">
+                <td className="px-4 sm:px-5 py-4 sm:py-5 text-right font-bold text-green-700 text-lg sm:text-xl">
                   {formatBDT(selectedPlan.totalCost, language)}
                 </td>
               </tr>
@@ -384,14 +387,14 @@ export default function ResultsDashboard({
 
       {/* ──── ROI Section ──── */}
       <section>
-        <h3 className="text-xl font-bold text-gray-800 mb-2">{t('roi.title')}</h3>
-        <p className="text-xs text-gray-500 mb-4">{t('roi.rate')}</p>
+        <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{t('roi.title')}</h3>
+        <p className="text-xs sm:text-sm text-gray-500 mb-4">{t('roi.rate')}</p>
 
         {/* Monthly Bill Input */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 mb-4 shadow-sm">
+        <div className="bg-white rounded-xl border border-gray-200 p-5 sm:p-6 mb-4 sm:mb-6 shadow-sm">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex-1 w-full">
-              <label className="block text-sm font-semibold text-gray-700 mb-1">
+              <label className="block text-sm sm:text-base font-semibold text-gray-700 mb-1">
                 {t('input.monthlyBill')}
               </label>
               <input
@@ -399,7 +402,7 @@ export default function ResultsDashboard({
                 value={editableBill}
                 onChange={e => setEditableBill(e.target.value)}
                 placeholder={t('input.monthlyBillPlaceholder')}
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-green-400"
               />
             </div>
           </div>
@@ -407,75 +410,75 @@ export default function ResultsDashboard({
 
         {/* ROI Results */}
         {roi && roi.monthlySavings > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
             {/* Monthly Savings */}
-            <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl border border-emerald-200 p-5 text-center">
-              <p className="text-xs text-emerald-600 uppercase tracking-wide mb-1">
+            <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl border border-emerald-200 p-5 sm:p-6 text-center">
+              <p className="text-xs sm:text-sm text-emerald-600 uppercase tracking-wide mb-1">
                 {t('roi.monthlySavings')}
               </p>
-              <p className="text-3xl font-bold text-emerald-700">
+              <p className="text-3xl sm:text-4xl font-bold text-emerald-700">
                 {formatBDT(roi.monthlySavings, language)}
               </p>
-              <p className="text-xs text-emerald-500 mt-1">/{language === 'bn' ? 'মাস' : 'month'}</p>
+              <p className="text-xs sm:text-sm text-emerald-500 mt-1">/{language === 'bn' ? 'মাস' : 'month'}</p>
             </div>
 
             {/* Payback Period */}
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-200 p-5 text-center">
-              <p className="text-xs text-blue-600 uppercase tracking-wide mb-1">
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-200 p-5 sm:p-6 text-center">
+              <p className="text-xs sm:text-sm text-blue-600 uppercase tracking-wide mb-1">
                 {t('roi.paybackPeriod')}
               </p>
-              <p className="text-3xl font-bold text-blue-700">
+              <p className="text-3xl sm:text-4xl font-bold text-blue-700">
                 {formatNumber(roi.paybackYears, language)}
               </p>
-              <p className="text-xs text-blue-500 mt-1">{t('roi.years')}</p>
+              <p className="text-xs sm:text-sm text-blue-500 mt-1">{t('roi.years')}</p>
             </div>
 
             {/* 10-Year Savings */}
-            <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl border border-amber-200 p-5 text-center">
-              <p className="text-xs text-amber-600 uppercase tracking-wide mb-1">
+            <div className="bg-gradient-to-br from-green-50 to-green-50 rounded-xl border border-green-200 p-5 sm:p-6 text-center">
+              <p className="text-xs sm:text-sm text-green-600 uppercase tracking-wide mb-1">
                 {t('roi.tenYearSavings')}
               </p>
-              <p className={`text-3xl font-bold ${roi.tenYearSavings >= 0 ? 'text-amber-700' : 'text-red-600'}`}>
+              <p className={`text-3xl sm:text-4xl font-bold ${roi.tenYearSavings >= 0 ? 'text-green-700' : 'text-red-600'}`}>
                 {formatBDT(Math.abs(roi.tenYearSavings), language)}
               </p>
-              <p className="text-xs text-amber-500 mt-1">10 {t('roi.years')}</p>
+              <p className="text-xs sm:text-sm text-green-500 mt-1">10 {t('roi.years')}</p>
             </div>
           </div>
         ) : (
-          <div className="bg-gray-50 rounded-xl border border-gray-200 p-6 text-center">
-            <p className="text-gray-500 text-sm">{t('roi.enterBill')}</p>
+          <div className="bg-gray-50 rounded-xl border border-gray-200 p-6 sm:p-8 text-center">
+            <p className="text-gray-500 text-sm sm:text-base">{t('roi.enterBill')}</p>
           </div>
         )}
 
         {/* ROI Assumptions */}
         {roi && roi.monthlySavings > 0 && (
-          <p className="text-xs text-gray-400 mt-2 ml-1">{t('roi.assumption')}</p>
+          <p className="text-xs sm:text-sm text-gray-400 mt-2 ml-1">{t('roi.assumption')}</p>
         )}
       </section>
 
       {/* ──── SREDA-Approved Products Reference ──── */}
       <section>
-        <h3 className="text-xl font-bold text-gray-800 mb-4">{t('sreda.title')}</h3>
+        <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4 sm:mb-6">{t('sreda.title')}</h3>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Approved Inverters */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
-            <div className="bg-green-50 px-4 py-3 border-b border-gray-200">
-              <h4 className="font-semibold text-green-800 flex items-center gap-2">
+            <div className="bg-green-50 px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-200">
+              <h4 className="font-semibold text-green-800 text-sm sm:text-base flex items-center gap-2">
                 ⚡ {t('sreda.inverters')}
-                <span className="text-xs bg-green-200 text-green-800 px-2 py-0.5 rounded-full">
+                <span className="text-xs sm:text-sm bg-green-200 text-green-800 px-2 py-0.5 rounded-full">
                   {t('sreda.approved')}
                 </span>
               </h4>
             </div>
             <div className="divide-y divide-gray-100">
-              {products.filter(p => p.type === 'inverter').map(product => (
-                <div key={product.id} className="px-4 py-3 flex justify-between items-center">
+              {allProducts.filter((p: Product) => p.type === 'inverter').map((product: Product) => (
+                <div key={product.id} className="px-4 sm:px-5 py-3 sm:py-4 flex justify-between items-center">
                   <div>
-                    <p className="font-medium text-gray-800 text-sm">{product.brand} {product.model}</p>
-                    <p className="text-xs text-gray-500">{product.capacity}</p>
+                    <p className="font-medium text-gray-800 text-sm sm:text-base">{product.brand} {product.model}</p>
+                    <p className="text-xs sm:text-sm text-gray-500">{product.capacity}</p>
                   </div>
-                  <span className="text-sm font-semibold text-gray-700">
+                  <span className="text-sm sm:text-base font-semibold text-gray-700">
                     {formatBDT(product.priceBdt, language)}
                   </span>
                 </div>
@@ -485,22 +488,22 @@ export default function ResultsDashboard({
 
           {/* Approved Solar Panels */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
-            <div className="bg-amber-50 px-4 py-3 border-b border-gray-200">
-              <h4 className="font-semibold text-amber-800 flex items-center gap-2">
+            <div className="bg-green-50 px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-200">
+              <h4 className="font-semibold text-green-800 text-sm sm:text-base flex items-center gap-2">
                 ☀️ {t('sreda.panels')}
-                <span className="text-xs bg-amber-200 text-amber-800 px-2 py-0.5 rounded-full">
+                <span className="text-xs sm:text-sm bg-green-200 text-green-800 px-2 py-0.5 rounded-full">
                   {t('sreda.approved')}
                 </span>
               </h4>
             </div>
             <div className="divide-y divide-gray-100">
-              {products.filter(p => p.type === 'panel').map(product => (
-                <div key={product.id} className="px-4 py-3 flex justify-between items-center">
+              {allProducts.filter((p: Product) => p.type === 'panel').map((product: Product) => (
+                <div key={product.id} className="px-4 sm:px-5 py-3 sm:py-4 flex justify-between items-center">
                   <div>
-                    <p className="font-medium text-gray-800 text-sm">{product.brand} {product.model}</p>
-                    <p className="text-xs text-gray-500">{product.capacity}</p>
+                    <p className="font-medium text-gray-800 text-sm sm:text-base">{product.brand} {product.model}</p>
+                    <p className="text-xs sm:text-sm text-gray-500">{product.capacity}</p>
                   </div>
-                  <span className="text-sm font-semibold text-gray-700">
+                  <span className="text-sm sm:text-base font-semibold text-gray-700">
                     {formatBDT(product.priceBdt, language)}
                   </span>
                 </div>
@@ -511,15 +514,15 @@ export default function ResultsDashboard({
       </section>
 
       {/* ──── Contact Collection Section ──── */}
-      <section className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-6 sm:p-8 text-white shadow-xl">
+      <section className="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-6 sm:p-8 lg:p-10 text-white shadow-xl">
         <div className="max-w-3xl mx-auto text-center">
-          <h3 className="text-2xl font-bold mb-2">{t('contact.title')}</h3>
-          <p className="text-amber-100 mb-6">{t('contact.desc')}</p>
+          <h3 className="text-2xl sm:text-3xl font-bold mb-2">{t('contact.title')}</h3>
+          <p className="text-green-100 text-sm sm:text-base mb-6 sm:mb-8">{t('contact.desc')}</p>
 
           {!isSubmitted ? (
-            <form onSubmit={handleContactSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <form onSubmit={handleContactSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
               <div className="text-left">
-                <label className="block text-xs font-semibold uppercase tracking-wider mb-1 ml-1 opacity-80">
+                <label className="block text-xs sm:text-sm font-semibold uppercase tracking-wider mb-1 ml-1 opacity-80">
                   {t('contact.email')}
                 </label>
                 <input
@@ -528,11 +531,11 @@ export default function ResultsDashboard({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t('contact.emailPlaceholder')}
-                  className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-amber-300 backdrop-blur-sm"
+                  className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 sm:py-4 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-green-300 backdrop-blur-sm"
                 />
               </div>
               <div className="text-left">
-                <label className="block text-xs font-semibold uppercase tracking-wider mb-1 ml-1 opacity-80">
+                <label className="block text-xs sm:text-sm font-semibold uppercase tracking-wider mb-1 ml-1 opacity-80">
                   {t('contact.phone')}
                 </label>
                 <input
@@ -541,21 +544,21 @@ export default function ResultsDashboard({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder={t('contact.phonePlaceholder')}
-                  className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-amber-300 backdrop-blur-sm"
+                  className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 sm:py-4 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-green-300 backdrop-blur-sm"
                 />
               </div>
               <div className="sm:col-span-2 mt-2">
                 <button
                   type="submit"
-                  className="w-full sm:w-auto bg-white text-orange-600 font-bold px-10 py-3.5 rounded-xl shadow-lg hover:bg-amber-50 transition-colors cursor-pointer"
+                  className="w-full sm:w-auto bg-white text-green-600 font-bold px-10 sm:px-12 py-3.5 sm:py-4 rounded-xl shadow-lg hover:bg-green-50 transition-colors cursor-pointer"
                 >
                   {t('contact.submit')}
                 </button>
               </div>
             </form>
           ) : (
-            <div className="bg-white/20 backdrop-blur-md rounded-xl p-6 border border-white/30 animate-pulse">
-              <p className="text-xl font-bold">{t('contact.success')}</p>
+            <div className="bg-white/20 backdrop-blur-md rounded-xl p-6 sm:p-8 border border-white/30 animate-pulse">
+              <p className="text-xl sm:text-2xl font-bold">{t('contact.success')}</p>
             </div>
           )}
         </div>
@@ -566,8 +569,8 @@ export default function ResultsDashboard({
         <button
           onClick={handleDownloadPDF}
           className="
-            bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600
-            text-white font-bold px-8 py-3 rounded-xl shadow-lg hover:shadow-xl
+            bg-gradient-to-r from-green-500 to-green-500 hover:from-green-600 hover:to-green-600
+            text-white font-bold px-8 sm:px-10 py-3 sm:py-4 rounded-xl shadow-lg hover:shadow-xl text-sm sm:text-base
             transition-all duration-200 cursor-pointer
           "
         >
@@ -576,8 +579,8 @@ export default function ResultsDashboard({
         <button
           onClick={onBack}
           className="
-            bg-white border-2 border-gray-300 hover:border-amber-400 text-gray-700
-            font-bold px-8 py-3 rounded-xl hover:shadow-md
+            bg-white border-2 border-gray-300 hover:border-green-400 text-gray-700
+            font-bold px-8 sm:px-10 py-3 sm:py-4 rounded-xl hover:shadow-md text-sm sm:text-base
             transition-all duration-200 cursor-pointer
           "
         >
@@ -586,7 +589,7 @@ export default function ResultsDashboard({
       </div>
 
       {/* ──── Footer Info ──── */}
-      <div className="bg-gray-50 rounded-xl p-5 text-center space-y-2 text-xs text-gray-500">
+      <div className="bg-gray-50 rounded-xl p-5 sm:p-6 text-center space-y-2 text-xs sm:text-sm text-gray-500">
         <p>{t('footer.disclaimer')}</p>
         <p>{t('footer.sreda')}</p>
         <p className="text-gray-400">{t('footer.netMetering')}</p>

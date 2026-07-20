@@ -25,13 +25,13 @@ export function generatePDFReport(
   let yPos = 20;
 
   // ── Branding Colors ──
-  const primaryColor = [245, 158, 11]; // Amber-500
-  const secondaryColor = [234, 88, 12]; // Orange-600
+  const primaryColor = [34, 197, 94]; // Green-500
+  const secondaryColor = [22, 163, 74]; // Green-600
   const grayColor = [107, 114, 128]; // Gray-500
 
   // ── Helper: Add a styled header ──
   const addHeader = (text: string) => {
-    doc.setFillColor(254, 252, 232); // amber-50
+    doc.setFillColor(240, 253, 244); // green-50
     doc.rect(15, yPos - 6, pageWidth - 30, 10, 'F');
     
     doc.setFontSize(12);
@@ -71,7 +71,7 @@ export function generatePDFReport(
   
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  doc.setTextColor(254, 243, 199); // amber-100
+  doc.setTextColor(220, 252, 231); // green-100
   doc.text('Smart Solar Advisory for Bangladesh', 20, 32);
 
   doc.setFontSize(10);

@@ -11,7 +11,7 @@
  */
 
 import { ApplianceInput, Product, SystemPlan, ROIResult } from './types';
-import { appliances, products, pricingData, standardInverterSizes } from './data';
+import { appliances, loadProductsByType, pricingData, standardInverterSizes } from './data';
 
 // ─────────────────────────────────────────────────────────
 // HELPER: Format number as BDT currency
@@ -35,7 +35,7 @@ export function formatNumber(num: number, lang: string): string {
 }
 
 // ─────────────────────────────────────────────────────────
-// 1. TOTAL LOAD (Watts) — includes surge for motors
+// 1. TOTAL LOAD (Watts) - includes surge for motors
 // P_total = Σ (quantity × effective_watt)
 // For motors (water pumps): effective_watt = rated_watt × 3
 // ─────────────────────────────────────────────────────────
@@ -53,7 +53,7 @@ export function calculateTotalLoad(inputs: ApplianceInput[]): number {
 }
 
 // ─────────────────────────────────────────────────────────
-// 1b. RUNNING LOAD (Watts) — without surge, for battery sizing
+// 1b. RUNNING LOAD (Watts) - without surge, for battery sizing
 // P_running = Σ (quantity × rated_watt)
 // This is the continuous power draw, excluding surge
 // ─────────────────────────────────────────────────────────
@@ -166,6 +166,7 @@ export function calculateSolarPanels(
 // Selects the best SREDA-approved inverter for given capacity
 // ─────────────────────────────────────────────────────────
 export function getRecommendedInverter(capacityWatts: number): Product {
+  const products = loadProductsByType('inverter');
   const inverters = products
     .filter(p => p.type === 'inverter' && p.capacityWatt >= capacityWatts && p.sredaApproved)
     .sort((a, b) => a.priceBdt - b.priceBdt);
@@ -179,6 +180,7 @@ export function getRecommendedInverter(capacityWatts: number): Product {
 // Default: JA Solar 550W Mono PERC (best value in BD market)
 // ─────────────────────────────────────────────────────────
 export function getRecommendedPanel(): Product {
+  const products = loadProductsByType('panel');
   return products.find(p => p.id === 'panel-ja-550w')!;
 }
 
@@ -187,6 +189,7 @@ export function getRecommendedPanel(): Product {
 // Selects battery with Ah rating >= required Ah
 // ─────────────────────────────────────────────────────────
 export function getRecommendedBattery(requiredAh: number): Product {
+  const products = loadProductsByType('battery');
   const batteries = products
     .filter(p => p.type === 'battery' && p.sredaApproved)
     .sort((a, b) => a.capacityWatt - b.capacityWatt);

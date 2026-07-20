@@ -92,6 +92,7 @@ typings/
 # Vite specific
 dist
 dist-ssr
+with_admin/
 *.local
 
 # OS files
